@@ -8,6 +8,7 @@ import {
   addHostHomestay,
   deleteHostHomestay,
   getHostDashboardProperties,
+  syncHostHomestay,
   toHostDashboardProperty,
   type HostDashboardProperty,
 } from "@/lib/homestayStore";
@@ -102,6 +103,28 @@ export default function HostDashboard() {
           amenities: "WiFi,Home Food,Parking",
           imageUrl: newPropertyImage.trim(),
           distanceInfo: "New listing",
+        });
+
+        syncHostHomestay({
+          id: String(created.id),
+          name: created.title || newPropertyName.trim(),
+          location: [created.city, created.state].filter(Boolean).join(", ") || created.location || newPropertyLocation.trim(),
+          price: Number(created.pricePerNight || newPropertyPrice),
+          rating: Number(created.rating || 0),
+          reviews: Number(created.reviewCount || 0),
+          image: created.imageUrl || newPropertyImage.trim() || "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=600&q=80",
+          category: created.category || "Family Stay",
+          amenities: typeof created.amenities === "string"
+            ? created.amenities.split(",").map((entry: string) => entry.trim()).filter(Boolean)
+            : ["WiFi", "Home Food", "Parking"],
+          description: created.description || "Host-created property from the TravelNestPro dashboard.",
+          distance: created.distanceInfo || "New listing",
+          host: user?.name || "Local Host",
+          hostImage: user?.avatar || "https://i.pravatar.cc/150?img=50",
+          bedrooms: 2,
+          guests: Number(created.maxGuests || 4),
+          isFeatured: false,
+          diningOptions: ["Home Food", "Chef Available"],
         });
 
         setProperties((prev) => [{
